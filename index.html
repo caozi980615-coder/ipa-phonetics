@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>英语国际音标 · 点读学习</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:#f0f4f8;color:#2d3748;line-height:1.6;min-height:100vh}
+.header{background:linear-gradient(135deg,#1a56db 0%,#4f46e5 100%);color:white;padding:20px 16px 16px;text-align:center;box-shadow:0 2px 12px rgba(26,86,219,0.2);position:sticky;top:0;z-index:100}
+.header h1{font-size:1.5rem;font-weight:700;margin-bottom:4px}
+.header .subtitle{font-size:.85rem;opacity:.85}
+.audio-info{text-align:center;padding:8px 16px;font-size:.78rem;color:#16a34a;background:#f0fdf4;border-bottom:1px solid #dcfce7}
+.tabs{display:flex;justify-content:center;gap:8px;margin:16px 16px 0;flex-wrap:wrap}
+.tab-btn{padding:10px 22px;border:none;border-radius:25px;font-size:.95rem;font-weight:600;cursor:pointer;transition:all .2s;background:white;color:#4a5568;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.tab-btn:hover{background:#e8edf5}
+.tab-btn.active{background:#1a56db;color:white;box-shadow:0 2px 8px rgba(26,86,219,.3)}
+.container{max-width:1100px;margin:0 auto;padding:16px}
+.section-title{font-size:1.15rem;font-weight:700;color:#1a56db;margin:24px 0 12px;padding-left:12px;border-left:4px solid #1a56db}
+.section-desc{font-size:.85rem;color:#718096;margin-bottom:12px;padding-left:16px}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-bottom:8px}
+.card{background:white;border-radius:14px;padding:16px;box-shadow:0 1px 4px rgba(0,0,0,.06);transition:all .2s;border:2px solid transparent;display:flex;flex-direction:column;gap:8px}
+.card:hover{box-shadow:0 4px 16px rgba(0,0,0,.1);border-color:#d0d8e8}
+.phoneme-wrap{text-align:center;position:relative}
+.phoneme-btn{display:inline-block;cursor:pointer;font-size:2.2rem;font-weight:700;color:#1a56db;font-family:"Segoe UI","Times New Roman",serif;padding:6px 18px;border-radius:14px;background:#eff6ff;border:2px solid #bfdbfe;transition:all .15s;line-height:1.2;user-select:none;position:relative}
+.phoneme-btn:hover{background:#dbeafe;border-color:#93c5fd;transform:scale(1.05)}
+.phoneme-btn:active{background:#bfdbfe;transform:scale(.95)}
+.phoneme-btn .play-hint{position:absolute;top:-4px;right:-4px;font-size:.65rem;background:#22c55e;color:white;width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .2s}
+.phoneme-btn:hover .play-hint{opacity:1}
+.phoneme-btn.playing{background:#bbf7d0;border-color:#22c55e}
+.phoneme-tip{font-size:.8rem;color:#718096;text-align:center;margin-top:-4px}
+.word-list{display:flex;flex-direction:column;gap:5px}
+.word-item{display:flex;align-items:center;justify-content:space-between;padding:7px 10px;background:#f7fafc;border-radius:8px;font-size:.9rem;cursor:pointer;transition:all .1s;user-select:none}
+.word-item:hover{background:#ebf0f8}
+.word-item:active{background:#d0ddf5;transform:scale(.97)}
+.word-item .word-text{font-weight:600;color:#2d3748}
+.word-item .word-meaning{font-size:.78rem;color:#a0aec0}
+.word-item.playing{background:#dbeafe}
+.record-btn{margin-top:4px;padding:9px 14px;border:none;border-radius:10px;background:#f0f4ff;color:#4f46e5;font-size:.85rem;font-weight:600;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:6px}
+.record-btn:hover{background:#e0e7ff}
+.record-btn:active{background:#c7d2fe;transform:scale(.97)}
+
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;align-items:center;justify-content:center;padding:16px}
+.modal-overlay.open{display:flex}
+.modal{background:white;border-radius:20px;padding:24px;max-width:440px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.2);animation:slideUp .3s ease-out}
+@keyframes slideUp{from{transform:translateY(30px);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal h3{font-size:1.2rem;text-align:center;margin-bottom:16px;color:#1a56db}
+.modal .target-word{text-align:center;margin-bottom:20px}
+.modal .big-word{font-size:2.5rem;font-weight:800;color:#2d3748}
+.modal .big-phoneme{font-size:1.1rem;color:#718096}
+.modal .highlight-phoneme{color:#e53e3e;font-weight:700}
+.modal .btn-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:12px}
+.modal .btn{padding:12px 20px;border:none;border-radius:12px;font-size:.95rem;font-weight:600;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:6px}
+.modal .btn-play{background:#dcfce7;color:#16a34a}
+.modal .btn-play:hover{background:#bbf7d0}
+.modal .btn-record{background:#fee2e2;color:#dc2626}
+.modal .btn-record:hover{background:#fecaca}
+.modal .btn-record.recording{background:#dc2626;color:white;animation:recPulse .8s ease-in-out infinite}
+@keyframes recPulse{0%,100%{box-shadow:0 0 0 0 rgba(220,38,38,.5)}50%{box-shadow:0 0 0 12px rgba(220,38,38,0)}}
+.modal .btn-close{background:#f3f4f6;color:#6b7280}
+.modal .btn-close:hover{background:#e5e7eb}
+.modal .record-timer{text-align:center;font-size:1.3rem;font-weight:700;color:#dc2626;margin:8px 0;min-height:32px}
+.modal .compare-section{margin-top:16px;padding:12px;background:#f9fafb;border-radius:12px;text-align:center}
+.modal .compare-section .label{font-size:.8rem;color:#9ca3af;margin-bottom:8px}
+.modal .btn-my-recording{background:#ede9fe;color:#7c3aed}
+.modal .btn-my-recording:hover{background:#ddd6fe}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(100px);background:#1f2937;color:white;padding:12px 24px;border-radius:25px;font-size:.9rem;font-weight:600;z-index:300;transition:transform .3s ease-out;pointer-events:none}
+.toast.show{transform:translateX(-50%) translateY(0)}
+@media(max-width:600px){.header h1{font-size:1.2rem}.header{padding:14px 12px 12px}.tabs{gap:6px;margin:12px 8px 0}.tab-btn{padding:8px 14px;font-size:.85rem}.container{padding:8px}.card-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}.card{padding:12px;border-radius:10px}.phoneme-btn{font-size:1.6rem;padding:4px 14px}.word-item{padding:5px 6px;font-size:.8rem}.word-item .word-meaning{font-size:.7rem}.modal{padding:16px;border-radius:16px}.modal .big-word{font-size:2rem}}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🎓 英语国际音标 · 点读学习</h1>
+  <div class="subtitle">点音标 → 真人发音 · 点单词 → 朗读 · 录音跟读</div>
+</div>
+<div class="audio-info">🎙 音标发音：真人语音学家录制（48个独立音标） · 单词发音：Apple Samantha · 全部本地即时响应</div>
+
+<div class="tabs">
+  <button class="tab-btn active" data-tab="vowels">元音（20个）</button>
+  <button class="tab-btn" data-tab="consonants">辅音（28个）</button>
+</div>
+
+<div class="container" id="container"></div>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <h3>🎤 跟读练习</h3>
+    <div class="target-word">
+      <div class="big-phoneme" id="modalPhoneme"></div>
+      <div class="big-word" id="modalWord"></div>
+      <div style="color:#718096;font-size:.85rem;margin-top:4px" id="modalMeaning"></div>
+      <div id="wordSwitcher" style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:8px"></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-play" id="btnPlayStandard">🔊 标准发音</button>
+      <button class="btn btn-record" id="btnRecord">🎙️ 开始录音</button>
+    </div>
+    <div class="record-timer" id="recordTimer"></div>
+    <div class="compare-section" id="compareSection" style="display:none">
+      <div class="label">📻 对比播放</div>
+      <div class="btn-row">
+        <button class="btn btn-play" id="btnPlayStandard2">🔊 标准发音</button>
+        <button class="btn btn-my-recording" id="btnPlayRecording">🔈 我的录音</button>
+      </div>
+      <div style="margin-top:8px"><button class="btn btn-close" id="btnRerecord">🔄 重新录制</button></div>
+    </div>
+    <div style="text-align:center;margin-top:16px"><button class="btn btn-close" id="btnCloseModal">✕ 关闭</button></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ==================== 音标数据 ====================
+var V = {
+  mono: { front: { t:'前元音（4个）—— 舌头靠前', d:'舌尖抵下齿，舌前部抬起。', items:[
+    {p:'/i:/',tip:'笑唇拉长，长音 ~1秒',w:[['eat','吃'],['he','他'],['green','绿色']]},
+    {p:'/ɪ/',tip:'唇松下垂，短促 ~0.3秒',w:[['big','大的'],['is','是'],['six','六']]},
+    {p:'/e/',tip:'嘴开一半，嘴不动',w:[['bed','床'],['pen','笔'],['red','红色']]},
+    {p:'/æ/',tip:'嘴张大！下巴拉到最大',w:[['map','地图'],['apple','苹果'],['bag','包']]}]},
+  central: { t:'中元音（3个）—— 舌头在中间', d:'舌头自然平放口腔中间。', items:[
+    {p:'/ɜ:/',tip:'平舌，像"饿"，长音',w:[['girl','女孩'],['her','她的'],['first','第一']]},
+    {p:'/ə/',tip:'完全放松，最轻最短',w:[['teacher','老师'],['sister','姐妹'],['about','关于']]},
+    {p:'/ʌ/',tip:'嘴开一半，短音',w:[['cup','杯子'],['mother','母亲'],['come','来']]}]},
+  back: { t:'后元音（5个）—— 舌头靠后', d:'舌头后缩，嘴唇需圆唇。', items:[
+    {p:'/ɑ:/',tip:'大嘴"啊——"，长音',w:[['car','汽车'],['father','父亲'],['are','是']]},
+    {p:'/ɒ/',tip:'嘴圆放松，短音',w:[['hot','热的'],['dog','狗'],['box','盒子']]},
+    {p:'/ɔ:/',tip:'嘴圆前突，长音',w:[['four','四'],['morning','早晨'],['door','门']]},
+    {p:'/ʊ/',tip:'嘴微圆放松，短音',w:[['book','书'],['good','好的'],['foot','脚']]},
+    {p:'/u:/',tip:'嘴紧圆前突，长音',w:[['too','也；太'],['blue','蓝色'],['school','学校']]}]}},
+  diph: { closing: { t:'合口双元音（5个）—— 收尾嘴合拢', d:'从第一个音滑到第二个音。', items:[
+    {p:'/eɪ/',tip:'/e/→/ɪ/，像字母 A',w:[['name','名字'],['day','天'],['say','说']]},
+    {p:'/aɪ/',tip:'/a/→/ɪ/，像字母 I',w:[['my','我的'],['nice','好的'],['five','五']]},
+    {p:'/ɔɪ/',tip:'/ɔ:/→/ɪ/，唇圆变扁',w:[['boy','男孩'],['toy','玩具']]},
+    {p:'/əʊ/',tip:'/ə/→/ʊ/，像字母 O',w:[['go','去'],['no','不'],['phone','电话']]},
+    {p:'/aʊ/',tip:'/a/→/ʊ/，嘴大变圆',w:[['how','怎样'],['now','现在'],['brown','棕色']]}]},
+  centering: { t:'集中双元音（3个）—— 收尾滑到 /ə/', d:'都滑向最放松的 /ə/。', items:[
+    {p:'/ɪə/',tip:'/ɪ/→/ə/，紧变松',w:[['here','这里'],['near','附近'],['ear','耳朵']]},
+    {p:'/eə/',tip:'/e/→/ə/，半开变松',w:[['where','哪里'],['chair','椅子'],['their','他们的']]},
+    {p:'/ʊə/',tip:'/ʊ/→/ə/，圆变松',w:[['tour','旅行'],['poor','贫穷的']]}]}}
+};
+
+var C = {
+  plosives: { t:'爆破音（6个）—— 气流爆破而出', d:'突然释放气流。清不振动，浊振动。', items:[
+    {p:'/p/',tip:'双唇闭，气流冲出，不振动',w:[['pen','笔'],['map','地图'],['apple','苹果']]},
+    {p:'/b/',tip:'双唇闭，气流冲出，振动',w:[['book','书'],['big','大的'],['boy','男孩']]},
+    {p:'/t/',tip:'舌尖抵上齿龈，不振动',w:[['two','二'],['hot','热的'],['teacher','老师']]},
+    {p:'/d/',tip:'舌尖抵上齿龈，振动',w:[['dog','狗'],['day','天'],['good','好的']]},
+    {p:'/k/',tip:'舌后部抵软腭，不振动',w:[['cup','杯子'],['book','书'],['key','钥匙']]},
+    {p:'/g/',tip:'舌后部抵软腭，振动',w:[['go','去'],['good','好的'],['big','大的']]}]},
+  fricatives: { t:'摩擦音（9个）—— 气流摩擦而出', d:'气流从狭窄缝隙挤出。', items:[
+    {p:'/f/',tip:'上齿咬下唇，不振动',w:[['fine','好的'],['four','四'],['father','父亲']]},
+    {p:'/v/',tip:'上齿咬下唇，振动',w:[['five','五'],['very','非常'],['have','有']]},
+    {p:'/θ/',tip:'舌尖在上下齿间，不振动',w:[['three','三'],['thanks','谢谢'],['think','想']]},
+    {p:'/ð/',tip:'舌尖在上下齿间，振动',w:[['this','这个'],['that','那个'],['they','他们']]},
+    {p:'/s/',tip:'舌尖近上齿龈，不振动',w:[['six','六'],['say','说'],['school','学校']]},
+    {p:'/z/',tip:'舌尖近上齿龈，振动',w:[['zero','零'],['is','是'],['please','请']]},
+    {p:'/ʃ/',tip:'双唇稍圆前突，不振动',w:[['she','她'],['English','英语'],['fish','鱼']]},
+    {p:'/ʒ/',tip:'双唇稍圆前突，振动',w:[['television','电视'],['usually','通常']]},
+    {p:'/h/',tip:'声门摩擦，轻送气',w:[['hot','热的'],['hello','你好'],['how','怎样']]}]},
+  affricates: { t:'破擦音（2个）—— 爆破+摩擦', d:'先爆破再摩擦。', items:[
+    {p:'/tʃ/',tip:'舌尖抵上齿龈后部，不振动',w:[['chair','椅子'],['teacher','老师'],['China','中国']]},
+    {p:'/dʒ/',tip:'舌尖抵上齿龈后部，振动',w:[['jacket','夹克'],['orange','橙子'],['page','页']]}]},
+  nasals: { t:'鼻音（3个）—— 气流从鼻腔出', d:'口腔闭塞，气流从鼻腔通过。', items:[
+    {p:'/m/',tip:'双唇闭，气流从鼻出',w:[['map','地图'],['my','我的'],['name','名字']]},
+    {p:'/n/',tip:'舌尖抵上齿龈，气流从鼻出',w:[['no','不'],['nine','九'],['name','名字']]},
+    {p:'/ŋ/',tip:'舌后部抵软腭',w:[['morning','早晨'],['English','英语'],['long','长的']]}]},
+  liquids: { t:'流音（2个）', d:'气流通道宽，摩擦轻。', items:[
+    {p:'/l/',tip:'舌尖抵上齿龈，气流舌两侧出',w:[['like','喜欢'],['hello','你好'],['blue','蓝色']]},
+    {p:'/r/',tip:'舌尖卷起近上齿龈后部',w:[['red','红色'],['ruler','尺子'],['brown','棕色']]}]},
+  glides: { t:'滑音 / 半元音（2个）', d:'舌头快速滑向后面的元音。', items:[
+    {p:'/w/',tip:'双唇收圆，快速滑向后元音',w:[['what','什么'],['white','白色'],['where','哪里']]},
+    {p:'/j/',tip:'舌前部抬高，快速滑向后元音',w:[['yes','是的'],['you','你'],['yellow','黄色']]}]}
+};
+
+// ==================== 音标音频（IPA Chart 真人录音，本地存储） ====================
+var PD = 'ipa-phonemes/';
+
+// 音标符号 → 本地文件名
+var PM = {
+  // 单元音
+  '/i:/':'_i_','/ɪ/':'_ɪ_','/e/':'_e_','/æ/':'_æ_',
+  '/ɜ:/':'_ɜ_','/ə/':'_ə_','/ʌ/':'_ʌ_',
+  '/ɑ:/':'_ɑ_','/ɒ/':'_ɒ_','/ɔ:/':'_ɔ_',
+  '/ʊ/':'_ʊ_','/u:/':'_u_',
+  // 双元音（独立录音，不再拼接）
+  '/eɪ/':'_eɪ_','/aɪ/':'_aɪ_','/ɔɪ/':'_ɔɪ_',
+  '/aʊ/':'_aʊ_','/əʊ/':'_əʊ_',
+  '/ɪə/':'_ɪə_','/eə/':'_eə_','/ʊə/':'_ʊə_',
+  // 爆破音
+  '/p/':'_p_','/b/':'_b_','/t/':'_t_','/d/':'_d_',
+  '/k/':'_k_','/g/':'_ɡ_',
+  // 摩擦音
+  '/f/':'_f_','/v/':'_v_','/θ/':'_θ_','/ð/':'_ð_',
+  '/s/':'_s_','/z/':'_z_','/ʃ/':'_ʃ_','/ʒ/':'_ʒ_','/h/':'_h_',
+  // 破擦音（独立录音，不再拼接）
+  '/tʃ/':'_tʃ_','/dʒ/':'_dʒ_',
+  // 鼻音
+  '/m/':'_m_','/n/':'_n_','/ŋ/':'_ŋ_',
+  // 流音
+  '/l/':'_l_','/r/':'_r_',
+  // 滑音
+  '/j/':'_j_','/w/':'_w_',
+};
+
+// 单个音标文件路径
+function phonemeFile(phoneme) {
+  var id = PM[phoneme];
+  return id ? (PD + id + '.mp3') : null;
+}
+
+// 播放音频（本地文件）
+function playAudio(path, el) {
+  if (!path) return;
+  var a = new Audio(path);
+  if (el) el.classList.add('playing');
+  a.onended = function() { if (el) el.classList.remove('playing'); };
+  a.onerror = function() { if (el) el.classList.remove('playing'); };
+  a.play().catch(function() { if (el) el.classList.remove('playing'); });
+}
+
+// 播放音标：直接播放独立真人录音（48个音标全部有独立音频）
+function playPhoneme(phoneme, el) {
+  var file = phonemeFile(phoneme);
+  if (file) {
+    playAudio(file, el);
+  }
+}
+
+// ==================== 单词音频（Samantha 本地录音） ====================
+var WD = 'ipa-audio/';
+function wPath(w) { return WD + 'w_' + w.toLowerCase() + '.m4a'; }
+function playWord(w, el) {
+  var p = wPath(w);
+  var a = new Audio(p);
+  if (el) el.classList.add('playing');
+  a.onended = function() { if (el) el.classList.remove('playing'); };
+  a.onerror = function() {
+    if (el) el.classList.remove('playing');
+    // 兜底：Web Speech API
+    if ('speechSynthesis' in window) {
+      var u = new SpeechSynthesisUtterance(w);
+      u.lang = 'en-US'; u.rate = 0.82;
+      speechSynthesis.speak(u);
+    }
+  };
+  a.play().catch(function() { if (el) el.classList.remove('playing'); });
+}
+
+// ==================== 录音 ====================
+var mr=null, ac=[], rb=null, rs=null, rst=0, ti=null;
+function startRec() {
+  return navigator.mediaDevices.getUserMedia({audio:true}).then(function(s){
+    ac=[]; rb=null; rs=s;
+    mr=new MediaRecorder(s,{mimeType:'audio/webm'});
+    mr.ondataavailable=function(e){if(e.data.size>0)ac.push(e.data)};
+    mr.onstop=function(){rb=new Blob(ac,{type:'audio/webm'});s.getTracks().forEach(function(t){t.stop()});rs=null};
+    mr.start(); rst=Date.now(); return true;
+  }).catch(function(){showToast('❌ 无法访问麦克风');return false});
+}
+function stopRec() {
+  return new Promise(function(res){
+    if(!mr||mr.state==='inactive'){res(null);return}
+    mr.onstop=function(){rb=new Blob(ac,{type:'audio/webm'});if(rs){rs.getTracks().forEach(function(t){t.stop()});rs=null};res(rb)};
+    mr.stop();
+  });
+}
+function playRec(b){if(!b)return;var u=URL.createObjectURL(b);var a=new Audio(u);a.play();a.onended=function(){URL.revokeObjectURL(u)}}
+
+// ==================== Toast ====================
+var tt;
+function showToast(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(function(){t.classList.remove('show')},2500)}
+
+// ==================== 渲染 ====================
+function card(pm, tip, words) {
+  var c=document.createElement('div');c.className='card';
+  var w=document.createElement('div');w.className='phoneme-wrap';
+  var b=document.createElement('span');b.className='phoneme-btn';
+  b.innerHTML=pm+'<span class="play-hint">🔊</span>';
+  b.title='点击播放 '+pm+' 的发音（真人录音）';
+  b.addEventListener('click',function(e){e.stopPropagation();playPhoneme(pm,b)});
+  w.appendChild(b);c.appendChild(w);
+  var tp=document.createElement('div');tp.className='phoneme-tip';tp.textContent=tip;c.appendChild(tp);
+  var wl=document.createElement('div');wl.className='word-list';
+  words.forEach(function(wd){var word=wd[0],meaning=wd[1];
+    var it=document.createElement('div');it.className='word-item';
+    it.innerHTML='<span class="word-text">🔊 '+word+'</span><span class="word-meaning">'+meaning+'</span>';
+    it.addEventListener('click',function(e){e.stopPropagation();playWord(word,it)});
+    wl.appendChild(it);
+  });c.appendChild(wl);
+  var rb=document.createElement('button');rb.className='record-btn';rb.textContent='🎤 跟读';
+  rb.addEventListener('click',function(e){e.stopPropagation();openModal(pm,tip,words[0][0],words[0][1],words)});
+  c.appendChild(rb);return c;
+}
+
+function section(t,d,items){
+  var w=document.createElement('div');
+  var te=document.createElement('div');te.className='section-title';te.textContent=t;w.appendChild(te);
+  if(d){var de=document.createElement('div');de.className='section-desc';de.textContent=d;w.appendChild(de)}
+  var g=document.createElement('div');g.className='card-grid';
+  items.forEach(function(it){g.appendChild(card(it.p,it.tip,it.w))});
+  w.appendChild(g);return w;
+}
+
+function renderVowels(){
+  var c=document.getElementById('container');c.innerHTML='';
+  var mt=document.createElement('div');mt.style.cssText='font-size:1.3rem;font-weight:800;color:#2d3748;margin:8px 0 16px;text-align:center';
+  mt.textContent='📘 单元音（12个）—— 发音时嘴型不变';c.appendChild(mt);
+  var m=V.mono;
+  c.appendChild(section('▎'+m.front.t,m.front.d,m.front.items));
+  c.appendChild(section('▎'+m.central.t,m.central.d,m.central.items));
+  c.appendChild(section('▎'+m.back.t,m.back.d,m.back.items));
+  var dt=document.createElement('div');dt.style.cssText='font-size:1.3rem;font-weight:800;color:#2d3748;margin:24px 0 16px;text-align:center';
+  dt.textContent='📙 双元音（8个）—— 从第一个音滑到第二个音';c.appendChild(dt);
+  var d=V.diph;
+  c.appendChild(section('▎'+d.closing.t,d.closing.d,d.closing.items));
+  c.appendChild(section('▎'+d.centering.t,d.centering.d,d.centering.items));
+}
+function renderConsonants(){
+  var c=document.getElementById('container');c.innerHTML='';
+  [C.plosives,C.fricatives,C.affricates,C.nasals,C.liquids,C.glides]
+    .forEach(function(g){c.appendChild(section('▎'+g.t,g.d,g.items))});
+}
+
+// ==================== 跟读弹窗 ====================
+var mo=document.getElementById('modalOverlay');
+var cpw='', cpws=[], crb=null;
+function openModal(pm,tip,dw,dm,words){
+  cpw=dw;cpws=words;crb=null;
+  document.getElementById('modalPhoneme').innerHTML='音标 <span class="highlight-phoneme">'+pm+'</span> · '+tip;
+  document.getElementById('modalWord').textContent=dw;
+  document.getElementById('modalMeaning').textContent=dm;
+  document.getElementById('btnRecord').textContent='🎙️ 开始录音';
+  document.getElementById('btnRecord').classList.remove('recording');
+  document.getElementById('recordTimer').textContent='';
+  document.getElementById('compareSection').style.display='none';
+  clearInterval(ti);updateSwitcher();mo.classList.add('open');
+}
+function closeModal(){
+  mo.classList.remove('open');clearInterval(ti);
+  if(rs){rs.getTracks().forEach(function(t){t.stop()});rs=null}
+  if(mr&&mr.state==='recording')mr.stop();
+  crb=null;rb=null;
+}
+function updateSwitcher(){
+  var s=document.getElementById('wordSwitcher');s.innerHTML='';
+  cpws.forEach(function(w){var word=w[0],meaning=w[1];
+    var chip=document.createElement('button');
+    chip.style.cssText='padding:4px 10px;border:2px solid #e2e8f0;border-radius:16px;background:white;font-size:.85rem;cursor:pointer;transition:all .15s';
+    if(word===cpw){chip.style.borderColor='#1a56db';chip.style.background='#eff6ff';chip.style.fontWeight='700'}
+    chip.textContent=word;
+    chip.addEventListener('click',function(){
+      cpw=word;document.getElementById('modalWord').textContent=word;document.getElementById('modalMeaning').textContent=meaning;
+      crb=null;rb=null;
+      document.getElementById('compareSection').style.display='none';
+      document.getElementById('btnRecord').textContent='🎙️ 开始录音';
+      document.getElementById('btnRecord').classList.remove('recording');
+      document.getElementById('recordTimer').textContent='';
+      clearInterval(ti);updateSwitcher();
+    });s.appendChild(chip);
+  });
+}
+document.getElementById('btnPlayStandard').addEventListener('click',function(){playWord(cpw)});
+document.getElementById('btnPlayStandard2').addEventListener('click',function(){playWord(cpw)});
+document.getElementById('btnRecord').addEventListener('click',function(){
+  var btn=document.getElementById('btnRecord'),timer=document.getElementById('recordTimer');
+  if(mr&&mr.state==='recording'){
+    clearInterval(ti);stopRec().then(function(){crb=rb;btn.textContent='🎙️ 开始录音';btn.classList.remove('recording');timer.textContent='✅ 录音完成';if(crb)document.getElementById('compareSection').style.display='block'});
+  }else{
+    clearInterval(ti);startRec().then(function(ok){if(ok){btn.textContent='⏹️ 停止录音';btn.classList.add('recording');document.getElementById('compareSection').style.display='none';crb=null;rb=null;ti=setInterval(function(){var e=Math.floor((Date.now()-rst)/1000);timer.textContent='🔴 录音中 '+e+'s'},200)}});
+  }
+});
+document.getElementById('btnPlayRecording').addEventListener('click',function(){if(crb)playRec(crb)});
+document.getElementById('btnRerecord').addEventListener('click',function(){crb=null;rb=null;document.getElementById('compareSection').style.display='none';document.getElementById('btnRecord').textContent='🎙️ 开始录音';document.getElementById('btnRecord').classList.remove('recording');document.getElementById('recordTimer').textContent='';clearInterval(ti)});
+document.getElementById('btnCloseModal').addEventListener('click',closeModal);
+mo.addEventListener('click',function(e){if(e.target===mo)closeModal()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeModal()});
+
+// 标签切换
+document.querySelectorAll('.tab-btn').forEach(function(b){b.addEventListener('click',function(){document.querySelectorAll('.tab-btn').forEach(function(x){x.classList.remove('active')});b.classList.add('active');b.dataset.tab==='vowels'?renderVowels():renderConsonants()})});
+
+// 初始化
+renderVowels();
+</script>
+</body>
+</html>
